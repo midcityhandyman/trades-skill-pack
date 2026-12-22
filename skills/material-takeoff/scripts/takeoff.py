@@ -182,6 +182,9 @@ def room_takeoff(room: dict) -> dict:
                 line["sample_extended"] = round(line["quantity"] * price, 2)
                 total += line["sample_extended"]
         result["sample_material_total"] = round(total, 2)
+        unpriced = [line["item"] for line in lines if "sample_extended" not in line]
+        if unpriced:
+            result["unpriced_lines"] = unpriced
     return result
 
 
@@ -196,6 +199,8 @@ def format_table(result: dict) -> str:
         out.append(row)
     if "sample_material_total" in result:
         out.append(f"\nSample material total: ${result['sample_material_total']:.2f} (not a quote)")
+    if result.get("unpriced_lines"):
+        out.append(f"Not priced (left out of the total): {', '.join(result['unpriced_lines'])}")
     return "\n".join(out)
 
 
@@ -207,7 +212,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         with open(args.room_json, encoding="utf-8") as handle:
             result = room_takeoff(json.load(handle))
-    except (OSError, KeyError, ValueError, TypeError) as exc:
+    except (OSError, KeyError, IndexError, AttributeError, ValueError, TypeError) as exc:
         print(f"takeoff error: {exc!r}", file=sys.stderr)
         return 2
     print(format_table(result) if args.table else json.dumps(result, indent=2))
