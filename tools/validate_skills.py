@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+LINK_RE = re.compile(r"""\[[^\]]*\]\(([^)\s]+)(?:\s+(?:"[^"]*"|'[^']*'))?\)""")
 XML_RE = re.compile(r"<[^>]+>")
 RESERVED = ("anthropic", "claude")
 MAX_BODY_LINES = 500
